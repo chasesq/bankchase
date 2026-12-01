@@ -10,26 +10,31 @@ import {
   Bell,
   CheckCircle2,
   ChevronRight,
-  CircleDollarSign,
-  Compass,
+  CreditCard,
   Eye,
   EyeOff,
   FileText,
   Home,
   Landmark,
+  LineChart,
+  Link2,
+  MoreHorizontal,
+  PiggyBank,
   Plus,
+  ReceiptText,
+  Send,
   Settings2,
   ShieldCheck,
   Sparkles,
   Wallet,
+  X,
 } from 'lucide-react';
 
-type View = 'overview' | 'accounts' | 'activity' | 'more';
-type DemoAction = 'send' | 'transfer' | 'deposit' | 'bills';
+type View = 'accounts' | 'pay' | 'plan' | 'more';
 
 const accounts = [
-  { name: 'Everyday checking', type: 'Checking account', number: '4821', balance: 4280.5, color: 'bg-[#e6f1ed]' },
-  { name: 'Rainy day savings', type: 'Savings account', number: '9036', balance: 30596, color: 'bg-[#e9eff7]' },
+  { id: 'checking', name: 'Everyday checking', type: 'Checking', number: '4821', balance: 4280.5 },
+  { id: 'savings', name: 'Rainy day savings', type: 'Savings', number: '9036', balance: 30596 },
 ];
 
 const activity = [
@@ -39,225 +44,253 @@ const activity = [
   { name: 'City Power & Light', category: 'Utilities · Nov 27', amount: -92.16 },
 ];
 
-const actionLabels: Record<DemoAction, string> = {
-  send: 'Send money',
-  transfer: 'Transfer between accounts',
-  deposit: 'Deposit a check',
-  bills: 'Pay a bill',
-};
+const quickActions = [
+  { key: 'send', label: 'Send money', icon: Send, detail: 'Choose a sample recipient and amount.' },
+  { key: 'transfer', label: 'Transfer', icon: ArrowLeftRight, detail: 'Move sample funds between accounts.' },
+  { key: 'deposit', label: 'Deposit', icon: ArrowDownLeft, detail: 'Simulate depositing a check.' },
+  { key: 'bills', label: 'Pay bills', icon: ReceiptText, detail: 'Review sample bills and due dates.' },
+] as const;
+
+const productOptions = [
+  { title: 'Checking', detail: 'Everyday spending with no monthly fee in this demo', icon: Wallet },
+  { title: 'Savings & goals', detail: 'Set aside money for upcoming plans', icon: PiggyBank },
+  { title: 'Credit cards', detail: 'Explore sample card rewards and limits', icon: CreditCard },
+  { title: 'Business', detail: 'Preview tools for a small business', icon: Landmark },
+];
 
 const money = (amount: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
 
-function BrandMark() {
-  return (
-    <span className="flex size-10 items-center justify-center rounded-xl bg-[#173c4b] text-[#d7f0e7]" aria-hidden="true">
-      <Compass className="size-5" strokeWidth={1.8} />
-    </span>
-  );
-}
+const sectionTitles: Record<View, string> = {
+  accounts: 'Good evening',
+  pay: 'Pay & transfer',
+  plan: 'Plan & track',
+  more: 'More options',
+};
 
-function AccountCard({ account, hidden }: { account: (typeof accounts)[number]; hidden: boolean }) {
-  return (
-    <article className="rounded-2xl border border-[#e4e8e2] bg-white p-5 shadow-[0_8px_24px_rgba(27,52,54,0.04)] sm:p-6">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className={`flex size-11 items-center justify-center rounded-xl ${account.color} text-[#214d58}`}>
-            {account.type.startsWith('Savings') ? <Landmark className="size-5" aria-hidden="true" /> : <Wallet className="size-5" aria-hidden="true" />}
-          </span>
-          <div>
-            <p className="font-semibold text-[#18313b]">{account.name}</p>
-            <p className="mt-0.5 text-sm text-[#64757a]">{account.type} ···· {account.number}</p>
-          </div>
-        </div>
-        <ChevronRight className="mt-1 size-4 shrink-0 text-[#869499]" aria-hidden="true" />
-      </div>
-      <div className="mt-6 border-t border-[#edf0ed] pt-4">
-        <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#687a7e]">Available balance</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-[#18313b]">{hidden ? '••••••' : money(account.balance)}</p>
-      </div>
-    </article>
-  );
-}
+const tabs: { key: View; label: string; icon: typeof Home }[] = [
+  { key: 'accounts', label: 'Accounts', icon: Wallet },
+  { key: 'pay', label: 'Pay & transfer', icon: ArrowLeftRight },
+  { key: 'plan', label: 'Plan & track', icon: LineChart },
+  { key: 'more', label: 'More', icon: MoreHorizontal },
+];
 
-export function DemoBankingApp({ initialView = 'overview' }: { initialView?: View }) {
+export function DemoBankingApp({ initialView = 'accounts' }: { initialView?: View }) {
   const [view, setView] = useState<View>(initialView);
   const [balancesHidden, setBalancesHidden] = useState(false);
   const [notice, setNotice] = useState('');
-  const totalBalance = accounts.reduce((sum, account) => sum + account.balance, 0);
+  const [activeAction, setActiveAction] = useState<(typeof quickActions)[number]['key'] | null>(null);
+  const [linkOpen, setLinkOpen] = useState(false);
 
-  const showActionNotice = (action: DemoAction) => {
-    setNotice(`${actionLabels[action]} is a preview only. No real account, payment, or external service is connected.`);
+  const totalBalance = accounts.reduce((sum, account) => sum + account.balance, 0);
+  const masked = (value: string) => (balancesHidden ? '••••••' : value);
+
+  const changeView = (next: View) => {
+    setView(next);
+    setNotice('');
+    setActiveAction(null);
+    setLinkOpen(false);
   };
 
-  const navItems: { key: View; label: string; icon: typeof Home }[] = [
-    { key: 'overview', label: 'Overview', icon: Home },
-    { key: 'accounts', label: 'Accounts', icon: Wallet },
-    { key: 'activity', label: 'Activity', icon: ArrowLeftRight },
-    { key: 'more', label: 'More', icon: Settings2 },
-  ];
+  const completeDemoAction = (label: string) => {
+    setActiveAction(null);
+    setNotice(`${label} completed in the demo. No real money moved and no bank was contacted.`);
+  };
+
+  const quickActionCopy = activeAction ? quickActions.find((action) => action.key === activeAction) : null;
 
   return (
-    <div className="min-h-screen bg-[#f5f6f2] pb-24 text-[#18313b] lg:pb-8">
-      <div className="border-b border-[#e3e8e2] bg-white">
-        <header className="mx-auto flex min-h-[76px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#177e78]" aria-label="Harborline demo home">
-            <BrandMark />
-            <span>
-              <span className="block text-lg font-semibold leading-tight tracking-tight">Harborline</span>
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.19em] text-[#718287]">Money, made clear</span>
-            </span>
+    <div className="min-h-screen bg-[#f4f6f8] pb-24 text-[#16202a] lg:pb-10">
+      <header className="sticky top-0 z-20 border-b border-[#e1e6eb] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <Link href="/dashboard" className="flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]" aria-label="Harborline demo dashboard">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-[#14384a] text-white" aria-hidden="true"><Sparkles className="size-4" /></span>
+            <span className="font-semibold tracking-tight">Harborline</span>
           </Link>
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#d9e7df] bg-[#f0f7f2] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#27614d]">
-            <Sparkles aria-hidden="true" className="size-3.5" /> Fictional demo
-          </span>
-          <div className="hidden items-center gap-2 lg:flex">
-            <button type="button" onClick={() => setView('more')} className="inline-flex size-10 items-center justify-center rounded-full text-[#536970] transition hover:bg-[#f2f5f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#177e78]" aria-label="Help and settings">
-              <BadgeHelp className="size-5" aria-hidden="true" />
-            </button>
-            <button type="button" onClick={() => setView('more')} className="inline-flex size-10 items-center justify-center rounded-full text-[#536970] transition hover:bg-[#f2f5f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#177e78]" aria-label="Notifications preview">
-              <Bell className="size-5" aria-hidden="true" />
-            </button>
-            <span className="ml-1 rounded-full bg-[#edf2ee] px-3 py-2 text-sm font-medium text-[#35545c]">Guest preview</span>
+          <span className="rounded-full border border-[#cfe2d8] bg-[#eef7f2] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#276149]">Fictional demo</span>
+          <div className="flex items-center gap-1">
+            <button type="button" onClick={() => changeView('more')} aria-label="Help and support" className="inline-flex size-10 items-center justify-center rounded-full text-[#4c5f69] hover:bg-[#f0f4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]"><BadgeHelp className="size-5" aria-hidden="true" /></button>
+            <button type="button" onClick={() => setNotice('You have no sample notifications right now. This demo does not send real alerts.')} aria-label="Notifications" className="inline-flex size-10 items-center justify-center rounded-full text-[#4c5f69] hover:bg-[#f0f4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]"><Bell className="size-5" aria-hidden="true" /></button>
           </div>
-        </header>
-      </div>
+        </div>
+      </header>
 
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:px-8 lg:py-8">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:px-8 lg:py-8">
         <aside className="hidden lg:block">
-          <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.15em] text-[#829095]">Workspace</p>
           <nav aria-label="Demo sections" className="flex flex-col gap-1">
-            {navItems.map(({ key, label, icon: Icon }) => (
-              <button key={key} type="button" aria-current={view === key ? 'page' : undefined} onClick={() => { setView(key); setNotice(''); }} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#177e78] ${view === key ? 'bg-[#e6f0eb] text-[#205344]' : 'text-[#536970] hover:bg-white hover:text-[#18313b]'}`}>
+            {tabs.map(({ key, label, icon: Icon }) => (
+              <button key={key} type="button" aria-current={view === key ? 'page' : undefined} onClick={() => changeView(key)} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b] ${view === key ? 'bg-white text-[#14384a] shadow-sm' : 'text-[#4c5f69] hover:bg-white'}`}>
                 <Icon aria-hidden="true" className="size-[18px]" /> {label}
               </button>
             ))}
           </nav>
-          <div className="mt-8 rounded-2xl border border-[#dce8df] bg-[#eef5ef] p-4">
-            <ShieldCheck aria-hidden="true" className="size-5 text-[#31735c]" />
-            <p className="mt-3 text-sm font-semibold">Private by design</p>
-            <p className="mt-1 text-xs leading-5 text-[#5f7475]">This preview uses sample information only. Nothing is saved or sent.</p>
+          <div className="mt-8 rounded-2xl border border-[#d8e4dc] bg-[#eef6f1] p-4">
+            <ShieldCheck aria-hidden="true" className="size-5 text-[#2d6b53]" />
+            <p className="mt-3 text-sm font-semibold">Sample information only</p>
+            <p className="mt-1 text-xs leading-5 text-[#56706a]">Nothing here is saved, linked, or sent to a financial institution.</p>
           </div>
         </aside>
 
-        <main id="main-content" className="min-w-0" aria-live="polite">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <main id="main-content" className="min-w-0">
+          <div className="mb-5 flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-[#638078]">Tuesday, December 1, 2026</p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-[30px]">
-                {view === 'overview' ? 'Your money at a glance' : view === 'accounts' ? 'Your accounts' : view === 'activity' ? 'Recent activity' : 'Explore options'}
-              </h1>
-              <p className="mt-1 text-sm text-[#65777b]">A friendly, fictional banking experience for exploring the interface.</p>
+              <p className="text-sm text-[#5d7079]">Tuesday, December 1, 2026</p>
+              <h1 className="mt-1 text-3xl font-semibold tracking-tight">{sectionTitles[view]}</h1>
             </div>
-            <button type="button" onClick={() => setBalancesHidden((hidden) => !hidden)} aria-pressed={balancesHidden} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#dce3de] bg-white px-3 text-sm font-medium text-[#35545c] shadow-sm transition hover:bg-[#f8faf8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#177e78]">
+            <button type="button" onClick={() => setBalancesHidden((hidden) => !hidden)} aria-pressed={balancesHidden} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#d5dee4] bg-white px-3 text-sm font-medium text-[#34505b] hover:bg-[#f8fafb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]">
               {balancesHidden ? <Eye className="size-4" aria-hidden="true" /> : <EyeOff className="size-4" aria-hidden="true" />}
-              {balancesHidden ? 'Show balances' : 'Hide balances'}
+              {balancesHidden ? 'Show' : 'Hide'} balances
             </button>
           </div>
 
-          <div role="note" className="mb-5 flex items-start gap-3 rounded-xl border border-[#d8e8dd] bg-[#edf6ef] px-4 py-3 text-sm text-[#36584d]">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <p><strong className="font-semibold">Demo environment.</strong> All balances and activity below are invented sample data. No real sign-in, money movement, or financial institution is involved.</p>
-          </div>
+          <p role="note" className="mb-5 rounded-xl border border-[#d8e4dc] bg-[#eef6f1] px-4 py-3 text-sm text-[#3c5f55]">
+            <strong className="font-semibold">Demo environment.</strong> Balances, activity, and products are invented. No real sign-in, linking, or payments are involved.
+          </p>
 
           {notice && (
-            <div role="status" className="mb-5 flex items-start justify-between gap-4 rounded-xl border border-[#d8e3de] bg-white px-4 py-3 text-sm text-[#31594e] shadow-sm">
-              <p className="flex items-start gap-2"><CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />{notice}</p>
-              <button type="button" aria-label="Dismiss notice" onClick={() => setNotice('')} className="rounded p-1 text-[#6a7b7e] hover:bg-[#f0f4f0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#177e78]">×</button>
+            <div role="status" className="mb-5 flex items-start justify-between gap-3 rounded-xl border border-[#d5e1da] bg-white px-4 py-3 text-sm text-[#2f5a4d] shadow-sm">
+              <p className="flex gap-2"><CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />{notice}</p>
+              <button type="button" aria-label="Dismiss notice" onClick={() => setNotice('')} className="rounded p-1 text-[#637478] hover:bg-[#f0f4f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]"><X className="size-4" aria-hidden="true" /></button>
             </div>
           )}
 
-          {view === 'overview' && (
-            <>
-              <section aria-label="Sample balances" className="grid gap-4 md:grid-cols-[1.25fr_1fr]">
-                <article className="relative isolate overflow-hidden rounded-2xl bg-[#173c4b] p-6 text-white shadow-[0_14px_32px_rgba(24,49,59,0.13)] sm:p-8">
-                  <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 size-56 rounded-full border border-white/10" />
-                  <div aria-hidden="true" className="pointer-events-none absolute -right-1 top-12 size-32 rounded-full border border-white/10" />
-                  <div className="relative">
-                    <p className="text-sm font-medium text-[#c4dcd4]">Total across sample accounts</p>
-                    <p className="mt-2 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">{balancesHidden ? '••••••' : money(totalBalance)}</p>
-                    <p className="mt-3 text-sm text-[#c4dcd4]">2 sample accounts · updated just now</p>
-                    <button type="button" onClick={() => setView('accounts')} className="mt-7 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#d9eee4] px-4 text-sm font-semibold text-[#173c4b] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#173c4b]">
-                      View accounts <ChevronRight aria-hidden="true" className="size-4" />
-                    </button>
-                  </div>
-                </article>
-                <article className="flex flex-col justify-between rounded-2xl border border-[#e2e8e2] bg-white p-6 shadow-[0_8px_24px_rgba(27,52,54,0.04)] sm:p-7">
-                  <div className="flex items-center justify-between">
-                    <span className="flex size-11 items-center justify-center rounded-xl bg-[#edf2f8] text-[#335d76]"><CircleDollarSign aria-hidden="true" className="size-5" /></span>
-                    <span className="rounded-full bg-[#edf6ef] px-2.5 py-1 text-xs font-medium text-[#376451]">Sample account</span>
-                  </div>
-                  <div className="mt-7">
-                    <p className="text-sm text-[#65777b]">Everyday checking ···· 4821</p>
-                    <p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight">{balancesHidden ? '••••••' : money(accounts[0].balance)}</p>
-                    <p className="mt-2 text-xs text-[#78888a]">Available balance</p>
-                  </div>
-                </article>
-              </section>
-
-              <section aria-labelledby="actions-heading" className="mt-8">
-                <div className="mb-4 flex items-end justify-between gap-4">
-                  <div><h2 id="actions-heading" className="text-lg font-semibold">Explore actions</h2><p className="mt-1 text-sm text-[#65777b]">Try the controls—each one stays safely in preview mode.</p></div>
-                </div>
-                <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-                  <ActionCard label="Send money" description="Preview a payment" icon={ArrowUpRight} onClick={() => showActionNotice('send')} />
-                  <ActionCard label="Transfer" description="Preview moving money" icon={ArrowLeftRight} onClick={() => showActionNotice('transfer')} />
-                  <ActionCard label="Deposit" description="Preview a deposit" icon={ArrowDownLeft} onClick={() => showActionNotice('deposit')} />
-                  <ActionCard label="Pay bills" description="Preview bill pay" icon={FileText} onClick={() => showActionNotice('bills')} />
-                </div>
-              </section>
-
-              <div className="mt-8 grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-                <section aria-labelledby="accounts-heading">
-                  <SectionHeading id="accounts-heading" title="Accounts" action="All accounts" onAction={() => setView('accounts')} />
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    {accounts.map((account) => <AccountCard key={account.number} account={account} hidden={balancesHidden} />)}
-                  </div>
-                </section>
-                <section aria-labelledby="activity-heading">
-                  <SectionHeading id="activity-heading" title="Recent activity" action="Full activity" onAction={() => setView('activity')} />
-                  <ActivityList hidden={balancesHidden} compact />
-                </section>
-              </div>
-            </>
-          )}
-
           {view === 'accounts' && (
-            <section aria-label="Sample accounts" className="grid gap-4 md:grid-cols-2">
-              {accounts.map((account) => <AccountCard key={account.number} account={account} hidden={balancesHidden} />)}
-              <button type="button" onClick={() => setNotice('Adding an account is not available in this demo. No external account connection is made.')} className="flex min-h-48 flex-col items-center justify-center rounded-2xl border border-dashed border-[#bdccc4] bg-white p-6 text-center transition hover:border-[#6c9b8b] hover:bg-[#f9fbf8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#177e78]">
-                <span className="flex size-11 items-center justify-center rounded-full bg-[#edf6ef] text-[#28634f]"><Plus aria-hidden="true" className="size-5" /></span>
-                <span className="mt-3 font-semibold">Add a sample account</span>
-                <span className="mt-1 text-sm text-[#65777b]">External account linking is disabled</span>
-              </button>
-            </section>
+            <div className="grid gap-6">
+              <section aria-label="Quick actions" className="min-w-0">
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={() => changeView('more')} aria-label="More quick options" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-[#d5dee4] bg-white px-4 text-[#1f5f78] shadow-sm hover:bg-[#f8fafb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]"><Plus className="size-5" aria-hidden="true" /></button>
+                  {quickActions.map(({ key, label, icon: Icon }) => (
+                    <button key={key} type="button" onClick={() => { setActiveAction(key); setNotice(''); changeView('pay'); setActiveAction(key); }} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-[#d5dee4] bg-white px-4 text-sm font-semibold text-[#1f5f78] shadow-sm hover:bg-[#f8fafb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]">
+                      <Icon className="size-4" aria-hidden="true" />{label}
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section aria-labelledby="snapshot-heading" className="flex items-center justify-between gap-4 rounded-2xl border border-[#dfe6eb] bg-white p-5 shadow-sm">
+                <div>
+                  <h2 id="snapshot-heading" className="font-semibold">Snapshot <span className="ml-2 rounded-full bg-[#eef3f6] px-2 py-0.5 text-xs font-medium text-[#4c6671]">1 min read</span></h2>
+                  <p className="mt-1 text-sm text-[#5d7079]">Sample card activity is {masked('$177')} this week.</p>
+                </div>
+                <button type="button" onClick={() => changeView('plan')} aria-label="Open snapshot in Plan and track" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-[#4c6671] hover:bg-[#f0f4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]"><ChevronRight className="size-5" aria-hidden="true" /></button>
+              </section>
+
+              <section aria-labelledby="accounts-heading" className="overflow-hidden rounded-2xl border border-[#dfe6eb] bg-white shadow-sm">
+                <div className="flex items-center justify-between bg-[#14384a] px-5 py-3 text-white">
+                  <h2 id="accounts-heading" className="font-semibold">Accounts ({accounts.length})</h2>
+                  <span className="text-xs text-[#bdd3dd]">Total {masked(money(totalBalance))}</span>
+                </div>
+                <ul className="divide-y divide-[#edf1f4]">
+                  {accounts.map((account) => (
+                    <li key={account.id}>
+                      <button type="button" onClick={() => setNotice(`${account.name} details are sample-only. Account numbers are masked in this demo.`)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left hover:bg-[#f8fafb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1f6f8b]">
+                        <span className="min-w-0">
+                          <span className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#5d7079]">{account.type} ({account.number})</span>
+                          <span className="mt-1 block font-medium">{account.name}</span>
+                        </span>
+                        <span className="flex shrink-0 items-center gap-2 text-right">
+                          <span>
+                            <span className="block text-xl font-semibold tabular-nums">{masked(money(account.balance))}</span>
+                            <span className="text-xs text-[#5d7079]">Available balance</span>
+                          </span>
+                          <ChevronRight className="size-4 text-[#8a9aa2]" aria-hidden="true" />
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" onClick={() => setLinkOpen((open) => !open)} aria-expanded={linkOpen} className="flex min-h-14 w-full items-center justify-between border-t border-[#edf1f4] px-5 text-left font-medium text-[#1f5f78] hover:bg-[#f8fafb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1f6f8b]">
+                  <span className="flex items-center gap-2"><Link2 className="size-4" aria-hidden="true" /> Link external accounts</span>
+                  <ChevronRight className={`size-4 transition ${linkOpen ? 'rotate-90' : ''}`} aria-hidden="true" />
+                </button>
+                {linkOpen && (
+                  <p className="border-t border-[#edf1f4] bg-[#f8fafb] px-5 py-4 text-sm text-[#5d7079]">External linking is disabled in this fictional demo. No outside account is connected.</p>
+                )}
+              </section>
+
+              <section aria-labelledby="activity-heading">
+                <h2 id="activity-heading" className="mb-3 text-lg font-semibold">Recent activity</h2>
+                <ActivityList hidden={balancesHidden} />
+              </section>
+
+              <section aria-labelledby="open-heading">
+                <h2 id="open-heading" className="mb-3 text-lg font-semibold">Open an account</h2>
+                <ProductGrid onSelect={(title) => setNotice(`${title} is a preview only. No account can be opened in this demo.`)} />
+              </section>
+            </div>
           )}
 
-          {view === 'activity' && (
-            <section aria-label="Sample transaction activity" className="rounded-2xl border border-[#e2e8e2] bg-white px-4 shadow-sm sm:px-6">
-              <ActivityList hidden={balancesHidden} />
-            </section>
+          {view === 'pay' && (
+            <div className="grid gap-5">
+              <div className="grid gap-3 sm:grid-cols-2">
+                {quickActions.map(({ key, label, icon: Icon, detail }) => (
+                  <button key={key} type="button" onClick={() => setActiveAction(key)} aria-pressed={activeAction === key} className={`flex min-h-20 items-center gap-4 rounded-2xl border bg-white p-4 text-left shadow-sm transition hover:border-[#9fbfd0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b] ${activeAction === key ? 'border-[#1f6f8b]' : 'border-[#dfe6eb]'}`}>
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf3f7] text-[#1f5f78]"><Icon className="size-5" aria-hidden="true" /></span>
+                    <span><span className="block font-semibold">{label}</span><span className="mt-1 block text-sm text-[#5d7079]">{detail}</span></span>
+                  </button>
+                ))}
+              </div>
+              {quickActionCopy ? (
+                <ActionPanel label={quickActionCopy.label} onComplete={() => completeDemoAction(quickActionCopy.label)} onClose={() => setActiveAction(null)} />
+              ) : (
+                <p className="rounded-2xl border border-dashed border-[#c7d5dc] bg-white p-6 text-center text-sm text-[#5d7079]">Choose an option above to try a sample flow.</p>
+              )}
+            </div>
+          )}
+
+          {view === 'plan' && (
+            <div className="grid gap-5">
+              <section aria-labelledby="spend-heading" className="rounded-2xl border border-[#dfe6eb] bg-white p-6 shadow-sm">
+                <h2 id="spend-heading" className="font-semibold">Spending this month</h2>
+                <p className="mt-2 text-3xl font-semibold tabular-nums">{masked('$177.17')}</p>
+                <p className="mt-1 text-sm text-[#5d7079]">Sample total across groceries, dining, and utilities.</p>
+                <div className="mt-5 grid gap-3">
+                  {[
+                    { label: 'Groceries', value: 68.42, max: 300 },
+                    { label: 'Utilities', value: 92.16, max: 300 },
+                    { label: 'Dining', value: 8.75, max: 300 },
+                  ].map((category) => (
+                    <div key={category.label}>
+                      <div className="mb-1 flex justify-between text-sm"><span>{category.label}</span><span className="tabular-nums">{masked(money(category.value))}</span></div>
+                      <div className="h-2 overflow-hidden rounded-full bg-[#edf1f4]" role="img" aria-label={`${category.label} is ${Math.round((category.value / category.max) * 100)} percent of the sample budget`}>
+                        <div className="h-full rounded-full bg-[#1f6f8b]" style={{ width: `${Math.round((category.value / category.max) * 100)}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+              <button type="button" onClick={() => setNotice('Savings goals are a preview. No goal is created in this demo.')} className="flex min-h-14 items-center justify-between rounded-2xl border border-[#dfe6eb] bg-white px-5 text-left font-medium text-[#1f5f78] shadow-sm hover:bg-[#f8fafb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]">
+                Create a sample savings goal <ChevronRight className="size-4" aria-hidden="true" />
+              </button>
+            </div>
           )}
 
           {view === 'more' && (
-            <section aria-label="Demo options" className="grid gap-3 sm:grid-cols-2">
-              <OptionCard icon={BadgeHelp} title="Help center" detail="Explore how this demo is organized" onClick={() => setNotice('Help content is part of this local demo. No support conversation is sent.')} />
-              <OptionCard icon={ShieldCheck} title="Privacy & safety" detail="No credentials or real financial details are collected" onClick={() => setNotice('This demo keeps interactions in the browser and does not connect to a financial institution.')} />
-              <OptionCard icon={Settings2} title="Display settings" detail="Hide or show example balances" onClick={() => setBalancesHidden((hidden) => !hidden)} />
-              <OptionCard icon={FileText} title="Statements" detail="Sample documents are not available" onClick={() => setNotice('Statements are not available. This demo has no real documents or accounts.')} />
-            </section>
+            <div className="grid gap-6">
+              <section aria-labelledby="products-heading">
+                <h2 id="products-heading" className="mb-3 text-lg font-semibold">Products</h2>
+                <ProductGrid onSelect={(title) => setNotice(`${title} is a preview only. No product is opened in this demo.`)} />
+              </section>
+              <section aria-labelledby="options-heading" className="grid gap-3 sm:grid-cols-2">
+                <h2 id="options-heading" className="sr-only">Demo options</h2>
+                <OptionCard icon={BadgeHelp} title="Help center" detail="Learn how this demo is organized" onClick={() => setNotice('Help content lives in this local demo. No support conversation is sent.')} />
+                <OptionCard icon={ShieldCheck} title="Privacy & safety" detail="No credentials or real financial details are collected" onClick={() => setNotice('This demo keeps interactions in the browser and does not connect to a financial institution.')} />
+                <OptionCard icon={Settings2} title="Display settings" detail={balancesHidden ? 'Balances are hidden' : 'Balances are visible'} onClick={() => setBalancesHidden((hidden) => !hidden)} />
+                <OptionCard icon={FileText} title="Statements" detail="Sample documents are not available" onClick={() => setNotice('Statements are not available. This demo has no real documents or accounts.')} />
+              </section>
+            </div>
           )}
 
-          <footer className="mt-10 border-t border-[#e0e6df] pt-5 text-center text-xs leading-5 text-[#718184]">
-            Harborline is a fictional interface demonstration and is not affiliated with a bank or financial institution. All names, balances, and transactions are illustrative only.
+          <footer className="mt-10 border-t border-[#dfe6eb] pt-5 text-center text-xs leading-5 text-[#6b7d86]">
+            Harborline is a fictional interface demonstration and is not affiliated with any bank or financial institution. All names, balances, and transactions are illustrative.
           </footer>
         </main>
       </div>
 
-      <nav aria-label="Demo navigation" className="fixed inset-x-0 bottom-0 z-20 border-t border-[#dfe6df] bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(26,51,55,0.05)] backdrop-blur lg:hidden">
+      <nav aria-label="Demo navigation" className="fixed inset-x-0 bottom-0 z-30 border-t border-[#dfe6eb] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-4">
-          {navItems.map(({ key, label, icon: Icon }) => (
-            <button key={key} type="button" aria-current={view === key ? 'page' : undefined} onClick={() => { setView(key); setNotice(''); }} className={`flex min-h-16 flex-col items-center justify-center gap-1 px-2 text-[11px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#177e78] ${view === key ? 'text-[#25644e]' : 'text-[#6f8081]'}`}>
+          {tabs.map(({ key, label, icon: Icon }) => (
+            <button key={key} type="button" aria-current={view === key ? 'page' : undefined} onClick={() => changeView(key)} className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1f6f8b] ${view === key ? 'text-[#14384a]' : 'text-[#6b7d86]'}`}>
               <Icon aria-hidden="true" className="size-5" />{label}
             </button>
           ))}
@@ -267,53 +300,75 @@ export function DemoBankingApp({ initialView = 'overview' }: { initialView?: Vie
   );
 }
 
-function ActionCard({ label, description, icon: Icon, onClick }: { label: string; description: string; icon: typeof Home; onClick: () => void }) {
+function ActionPanel({ label, onComplete, onClose }: { label: string; onComplete: () => void; onClose: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="group flex min-h-[88px] items-center gap-3 rounded-2xl border border-[#e2e8e2] bg-white p-4 text-left shadow-[0_8px_24px_rgba(27,52,54,0.04)] transition hover:-translate-y-0.5 hover:border-[#bad2c4] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#177e78] focus-visible:ring-offset-2">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#edf6ef] text-[#27634f] transition group-hover:bg-[#dfeee3]"><Icon aria-hidden="true" className="size-5" /></span>
-      <span className="min-w-0"><span className="block text-sm font-semibold">{label}</span><span className="mt-1 block text-xs text-[#697b7d]">{description}</span></span>
-    </button>
+    <section aria-label={`${label} demo flow`} className="rounded-2xl border border-[#dfe6eb] bg-white p-6 shadow-sm">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-semibold">{label} (sample)</h2>
+          <p className="mt-1 text-sm text-[#5d7079]">Review the sample details, then simulate completion.</p>
+        </div>
+        <button type="button" onClick={onClose} aria-label={`Close ${label} demo`} className="rounded-full p-2 text-[#5d7079] hover:bg-[#f0f4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]"><X className="size-4" aria-hidden="true" /></button>
+      </div>
+      <dl className="mt-5 grid gap-3 rounded-xl bg-[#f6f9fa] p-4 text-sm sm:grid-cols-2">
+        <div><dt className="text-[#5d7079]">From</dt><dd className="font-medium">Everyday checking ···· 4821</dd></div>
+        <div><dt className="text-[#5d7079]">Amount</dt><dd className="font-medium">$25.00 (sample)</dd></div>
+      </dl>
+      <button type="button" onClick={onComplete} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#14384a] px-4 text-sm font-semibold text-white hover:bg-[#1d4d63] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b] focus-visible:ring-offset-2 sm:w-auto">
+        <Sparkles className="size-4" aria-hidden="true" /> Simulate completion
+      </button>
+    </section>
   );
 }
 
-function SectionHeading({ id, title, action, onAction }: { id: string; title: string; action: string; onAction: () => void }) {
+function ProductGrid({ onSelect }: { onSelect: (title: string) => void }) {
   return (
-    <div className="flex items-center justify-between gap-3">
-      <h2 id={id} className="text-lg font-semibold">{title}</h2>
-      <button type="button" onClick={onAction} className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm font-medium text-[#27634f] hover:bg-[#eaf3ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#177e78]">{action}<ChevronRight aria-hidden="true" className="size-4" /></button>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {productOptions.map(({ title, detail, icon: Icon }) => (
+        <button key={title} type="button" onClick={() => onSelect(title)} className="flex min-h-36 flex-col justify-between rounded-2xl border border-[#dfe6eb] bg-white p-4 text-left shadow-sm transition hover:border-[#9fbfd0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-[#eaf3f7] text-[#1f5f78]"><Icon className="size-5" aria-hidden="true" /></span>
+          <span>
+            <span className="block font-semibold">{title}</span>
+            <span className="mt-1 block text-xs leading-5 text-[#5d7079]">{detail}</span>
+          </span>
+        </button>
+      ))}
     </div>
   );
 }
 
-function ActivityList({ hidden, compact = false }: { hidden: boolean; compact?: boolean }) {
-  const displayedActivity = compact ? activity.slice(0, 3) : activity;
+function ActivityList({ hidden }: { hidden: boolean }) {
   return (
-    <ul className={compact ? 'mt-3 divide-y divide-[#edf0ed] rounded-2xl border border-[#e2e8e2] bg-white px-4 shadow-[0_8px_24px_rgba(27,52,54,0.04)]' : 'divide-y divide-[#edf0ed]'}>
-      {displayedActivity.map((item) => {
+    <ul className="divide-y divide-[#edf1f4] overflow-hidden rounded-2xl border border-[#dfe6eb] bg-white px-4 shadow-sm">
+      {activity.map((item) => {
         const incoming = item.amount > 0;
         return (
-          <li key={item.name} className="flex min-h-[68px] items-center justify-between gap-3 py-3">
+          <li key={item.name} className="flex min-h-16 items-center justify-between gap-3 py-3">
             <span className="flex min-w-0 items-center gap-3">
-              <span className={`flex size-9 shrink-0 items-center justify-center rounded-full ${incoming ? 'bg-[#e9f4ec] text-[#317254]' : 'bg-[#f1f3f0] text-[#5f7276]'}`}>
+              <span className={`flex size-9 shrink-0 items-center justify-center rounded-full ${incoming ? 'bg-[#e6f3ec] text-[#2d6b53]' : 'bg-[#f0f3f5] text-[#4c6671]'}`}>
                 {incoming ? <ArrowDownLeft aria-hidden="true" className="size-4" /> : <ArrowUpRight aria-hidden="true" className="size-4" />}
               </span>
-              <span className="min-w-0"><span className="block truncate text-sm font-medium">{item.name}</span><span className="mt-1 block truncate text-xs text-[#718184]">{item.category}</span></span>
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-medium">{item.name}</span>
+                <span className="block truncate text-xs text-[#6b7d86]">{item.category}</span>
+              </span>
             </span>
-            <span className={`shrink-0 text-sm font-semibold tabular-nums ${incoming ? 'text-[#317254]' : 'text-[#344b51]'}`}>{hidden ? '••••' : `${incoming ? '+' : '−'}${money(Math.abs(item.amount))}`}</span>
+            <span className={`shrink-0 text-sm font-semibold tabular-nums ${incoming ? 'text-[#2d6b53]' : 'text-[#16202a]'}`}>
+              {hidden ? '••••' : `${incoming ? '+' : '−'}${money(Math.abs(item.amount))}`}
+            </span>
           </li>
         );
       })}
-      <li className="flex items-center gap-2 py-3 text-xs font-medium text-[#748486]"><CheckCircle2 aria-hidden="true" className="size-3.5 text-[#438466]" /> Sample activity only</li>
     </ul>
   );
 }
 
 function OptionCard({ icon: Icon, title, detail, onClick }: { icon: typeof Home; title: string; detail: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex min-h-[88px] items-center gap-4 rounded-2xl border border-[#e2e8e2] bg-white p-4 text-left shadow-sm transition hover:border-[#bad2c4] hover:bg-[#fbfcfa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#177e78]">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#edf6ef] text-[#27634f]"><Icon aria-hidden="true" className="size-5" /></span>
-      <span><span className="block font-semibold">{title}</span><span className="mt-1 block text-sm text-[#697b7d]">{detail}</span></span>
-      <ChevronRight aria-hidden="true" className="ml-auto size-4 shrink-0 text-[#879594]" />
+    <button type="button" onClick={onClick} className="flex min-h-20 items-center gap-4 rounded-2xl border border-[#dfe6eb] bg-white p-4 text-left shadow-sm transition hover:border-[#9fbfd0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf3f7] text-[#1f5f78]"><Icon className="size-5" aria-hidden="true" /></span>
+      <span><span className="block font-semibold">{title}</span><span className="mt-1 block text-sm text-[#5d7079]">{detail}</span></span>
+      <ChevronRight aria-hidden="true" className="ml-auto size-4 shrink-0 text-[#8a9aa2]" />
     </button>
   );
 }
