@@ -22,19 +22,15 @@ export default function LandingPage() {
             Banking Reimagined
           </h1>
           <p className="mt-6 text-lg leading-8 text-muted-foreground">
-            Modern banking without the complexity. Send money instantly, manage cards with ease, and control your finances with real-time notifications.
+            Modern banking without the complexity. Send money, manage cards, and keep track of your account activity.
           </p>
           <div className="mt-10 flex items-center justify-center gap-x-6">
-            <Link href="/signup">
-              <button className="rounded-md bg-primary px-8 py-3 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition flex items-center gap-2">
-                Get Started
-                <ArrowRight className="w-4 h-4" />
-              </button>
+            <Link href="/signup" className="inline-flex items-center gap-2 rounded-md bg-primary px-8 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+              Get Started
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
-            <Link href="/login">
-              <button className="text-sm font-semibold leading-6 text-foreground hover:text-primary transition">
-                Sign In <span aria-hidden="true">→</span>
-              </button>
+            <Link href="/login" className="text-sm font-semibold leading-6 text-foreground transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+              Sign In <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
@@ -65,12 +61,12 @@ export default function LandingPage() {
 
             <div className="space-y-6">
               {[
-                'Instant money transfers with real-time balance updates',
-                'Military-grade security with 256-bit encryption',
-                'Zero fees on domestic transfers and basic accounts',
-                'Mobile-first design for banking on the go',
-                '24/7 customer support with live chat',
-                'AI-powered spending insights and budgeting tools',
+                'Send money and review your recent account activity',
+                'Review transfer details before confirming a payment',
+                'Manage your cards and account from one place',
+                'Mobile-friendly tools for managing your finances',
+                'Find help and support when you need it',
+                'Tools to help you track spending and plan a budget',
               ].map((benefit, index) => (
                 <div key={index} className="flex gap-x-3">
                   <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" />
@@ -89,18 +85,14 @@ export default function LandingPage() {
             Ready to get started?
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Join thousands of users who trust BankChase for their banking needs.
+            Manage your account, transfers, and cards from one place.
           </p>
           <div className="mt-10 flex items-center justify-center gap-x-6">
-            <Link href="/signup">
-              <button className="rounded-md bg-primary px-8 py-3 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition">
-                Create Account
-              </button>
+            <Link href="/signup" className="inline-flex items-center rounded-md bg-primary px-8 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+              Create Account
             </Link>
-            <Link href="/login">
-              <button className="text-sm font-semibold leading-6 text-foreground hover:text-primary transition">
-                Already have an account? <span aria-hidden="true">→</span>
-              </button>
+            <Link href="/login" className="text-sm font-semibold leading-6 text-foreground transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+              Already have an account? <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
@@ -158,18 +150,18 @@ export default function LandingPage() {
               </ul>
             </div>
             <div>
-              <h3 className="font-semibold text-foreground mb-4">Social</h3>
+              <h3 className="font-semibold text-foreground mb-4">Account</h3>
               <ul className="space-y-2">
-                <li><Link href="#" className="text-muted-foreground hover:text-foreground">Twitter</Link></li>
-                <li><Link href="#" className="text-muted-foreground hover:text-foreground">LinkedIn</Link></li>
-                <li><Link href="#" className="text-muted-foreground hover:text-foreground">GitHub</Link></li>
+                <li><Link href="/signup" className="text-muted-foreground hover:text-foreground">Create account</Link></li>
+                <li><Link href="/login" className="text-muted-foreground hover:text-foreground">Sign in</Link></li>
+                <li><Link href="/help" className="text-muted-foreground hover:text-foreground">Get help</Link></li>
               </ul>
             </div>
           </div>
 
           <div className="border-t border-border/40 pt-8">
             <p className="text-center text-muted-foreground text-sm">
-              © 2024 BankChase. All rights reserved.
+              © {new Date().getFullYear()} BankChase. All rights reserved.
             </p>
           </div>
         </div>

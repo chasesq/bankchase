@@ -18,8 +18,8 @@ const _geist = Geist({ subsets: ["latin"] })
 const _geistMono = Geist_Mono({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Banking Dashboard",
-  description: "Your personal banking dashboard",
+  title: "BankChase | Banking Reimagined",
+  description: "Explore BankChase account tools for managing transfers, cards, and everyday finances.",
   generator: "v0.app",
   icons: {
     icon: [

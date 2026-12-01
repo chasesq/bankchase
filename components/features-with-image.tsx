@@ -12,18 +12,18 @@ interface FeatureItem {
 const features: FeatureItem[] = [
   {
     icon: <Cloud className="w-5 h-5 text-blue-400" />,
-    title: 'Push to deploy',
-    description: 'Instantly deploy your transactions to production with zero downtime and automatic rollback capabilities.'
+    title: 'Send money',
+    description: 'Review transfer details and available options before confirming.'
   },
   {
     icon: <Lock className="w-5 h-5 text-blue-400" />,
-    title: 'SSL certificates',
-    description: 'Military-grade encryption with automatic certificate renewal and PCI DSS compliance built-in.'
+    title: 'Account options',
+    description: 'Explore the security and verification options available for your account.'
   },
   {
     icon: <Zap className="w-5 h-5 text-blue-400" />,
-    title: 'Database backups',
-    description: 'Automated daily backups with point-in-time recovery and redundancy across multiple regions.'
+    title: 'Recent activity',
+    description: 'Review recent transactions and account activity in one place.'
   }
 ]
 
@@ -34,12 +34,12 @@ export function FeaturesWithImage() {
         <div className="mx-auto grid max-w-2xl grid-cols-1 gap-x-8 gap-y-16 sm:gap-y-20 lg:mx-0 lg:max-w-none lg:grid-cols-2">
           <div className="lg:pt-4 lg:pr-8">
             <div className="lg:max-w-lg">
-              <h2 className="text-base/7 font-semibold text-blue-400">Secure infrastructure</h2>
+              <h2 className="text-base/7 font-semibold text-blue-400">Everyday banking</h2>
               <p className="mt-2 text-4xl font-semibold tracking-tight text-pretty text-white sm:text-5xl">
-                A better workflow
+                Your account, at a glance
               </p>
               <p className="mt-6 text-lg/8 text-gray-300">
-                BankChase combines enterprise-grade security with developer-friendly APIs. Build banking applications with confidence.
+                Review account activity and explore common tools for managing your finances.
               </p>
               <dl className="mt-10 max-w-xl space-y-8 text-base/7 text-gray-400 lg:max-w-none">
                 {features.map((feature, index) => (
@@ -48,7 +48,7 @@ export function FeaturesWithImage() {
                       <div className="absolute top-1 left-1">{feature.icon}</div>
                       {feature.title}.
                     </dt>
-                    <dd className="inline">{feature.description}</dd>
+                    <dd className="inline">{' '}{feature.description}</dd>
                   </div>
                 ))}
               </dl>

@@ -11,23 +11,23 @@ interface Feature {
 const features: Feature[] = [
   {
     icon: <Send className="w-6 h-6" />,
-    title: 'Instant Transfers',
-    description: 'Send money instantly to any bank account with real-time balance updates and confirmations.'
+    title: 'Money transfers',
+    description: 'Start a transfer and review its details before confirming.'
   },
   {
     icon: <Lock className="w-6 h-6" />,
-    title: 'SSL Certificates',
-    description: 'Industry-leading encryption standards with 256-bit security for all transactions.'
+    title: 'Account security',
+    description: 'Explore the security and verification options available for your account.'
   },
   {
     icon: <Zap className="w-6 h-6" />,
-    title: 'Smart Queues',
-    description: 'Automatic transaction processing with intelligent queue management for peak performance.'
+    title: 'Transfer activity',
+    description: 'Review recent activity and keep track of your transfers.'
   },
   {
     icon: <Shield className="w-6 h-6" />,
-    title: 'Advanced Security',
-    description: '24/7 fraud monitoring, biometric authentication, and two-factor verification included.'
+    title: 'Account updates',
+    description: 'Review account information and available alerts in one place.'
   }
 ]
 
@@ -36,13 +36,12 @@ export function FeaturesGrid() {
     <div className="bg-gray-900 dark:bg-gray-950 py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="mx-auto max-w-2xl lg:text-center">
-          <h2 className="text-base/7 font-semibold text-blue-400">Deploy faster</h2>
+          <h2 className="text-base/7 font-semibold text-blue-400">Everyday banking</h2>
           <p className="mt-2 text-4xl font-semibold tracking-tight text-pretty text-white sm:text-5xl lg:text-balance">
-            Everything you need to deploy your app
+            Tools to manage your money
           </p>
           <p className="mt-6 text-lg/8 text-gray-300">
-            BankChase provides enterprise-grade banking infrastructure with real-time settlement, 
-            advanced security features, and intelligent transaction routing.
+            Explore account tools for sending money, managing cards, and keeping track of financial activity.
           </p>
         </div>
         <div className="mx-auto mt-16 max-w-2xl sm:mt-20 lg:mt-24 lg:max-w-4xl">

@@ -71,23 +71,23 @@ export function BankingFeatures() {
   const features: Feature[] = [
     {
       icon: <ArrowUpRight className="w-6 h-6" />,
-      title: 'Instant Transfers',
-      description: 'Send money to any account instantly with real-time balance updates. No delays, no hidden fees.',
+      title: 'Money transfers',
+      description: 'Send money and review transfer details before you confirm.'
     },
     {
       icon: <Lock className="w-6 h-6" />,
-      title: 'Bank-Level Security',
-      description: 'Military-grade encryption protects your accounts. Two-factor authentication keeps your data safe.',
+      title: 'Account security',
+      description: 'Explore the security and verification options available for your account.'
     },
     {
       icon: <RotateCw className="w-6 h-6" />,
-      title: 'Smart Recurring Transfers',
-      description: 'Set up automatic transfers for bills and savings. Never miss a payment or savings goal again.',
+      title: 'Account activity',
+      description: 'Review recent account activity and keep track of your finances.'
     },
     {
       icon: <Shield className="w-6 h-6" />,
-      title: 'Fraud Protection',
-      description: '24/7 monitoring detects suspicious activity. We investigate and resolve issues immediately.',
+      title: 'Account updates',
+      description: 'Review account information and available alerts in one place.'
     },
   ]
 
@@ -95,7 +95,7 @@ export function BankingFeatures() {
     <FeaturesSection
       preheading="Better Banking"
       heading="Everything you need to manage your money"
-      description="A complete banking platform built for the modern user. From instant transfers to intelligent notifications, we've got you covered."
+      description="Explore tools for sending money, managing cards, and keeping track of financial activity."
       features={features}
     />
   )
