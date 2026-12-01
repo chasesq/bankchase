@@ -6,33 +6,33 @@ export function LandingFeatures() {
   const features = [
     {
       icon: Zap,
-      title: 'Lightning Fast',
-      description: 'Real-time transfers and instant balance updates. Experience banking without delays.',
+      title: 'Transfers, at a glance',
+      description: 'Review transfer details and keep track of recent account activity.'
     },
     {
       icon: TrendingUp,
-      title: 'Smart Analytics',
-      description: 'Track spending patterns and get AI-powered insights to improve your financial health.',
+      title: 'Spending overview',
+      description: 'Review spending and account activity to better understand your finances.'
     },
     {
       icon: Users,
-      title: 'Easy Sharing',
-      description: 'Invite family and friends. Manage joint accounts with complete transparency.',
+      title: 'Account overview',
+      description: 'Keep key account details and common banking tools easy to find.'
     },
     {
       icon: Gauge,
-      title: 'Full Control',
-      description: 'Granular spending controls, card freezing, and spending limits on demand.',
+      title: 'Card management',
+      description: 'Manage your cards and review the account settings available to you.'
     },
     {
       icon: Bell,
-      title: 'Smart Notifications',
-      description: 'Customizable alerts for transactions, low balance, and security events.',
+      title: 'Account updates',
+      description: 'Keep up with account activity and important updates.'
     },
     {
       icon: Eye,
-      title: 'Privacy First',
-      description: 'Your data is yours. End-to-end encryption on all sensitive information.',
+      title: 'Privacy settings',
+      description: 'Explore your account settings and information preferences.'
     },
   ]
 

@@ -12,26 +12,26 @@ interface FeatureBlock {
 const features: FeatureBlock[] = [
   {
     icon: <CreditCard className="w-8 h-8" />,
-    title: 'Smart Card Management',
-    description: 'Issue, activate, and manage physical and virtual cards with real-time spending controls.',
+    title: 'Card management',
+    description: 'Manage your cards and review card-related options.',
     highlight: 'Cards'
   },
   {
     icon: <TrendingUp className="w-8 h-8" />,
-    title: 'Real-Time Analytics',
-    description: 'Track spending patterns, analyze transactions, and get AI-powered insights automatically.',
+    title: 'Spending overview',
+    description: 'Review transactions and spending patterns in a clear overview.',
     highlight: 'Analytics'
   },
   {
     icon: <Clock className="w-8 h-8" />,
-    title: 'Instant Settlements',
-    description: 'Money transfers settle in real-time with zero delays and automatic confirmation.',
+    title: 'Transfer activity',
+    description: 'Review transfer details and keep track of recent activity.',
     highlight: 'Transfers'
   },
   {
     icon: <Bell className="w-8 h-8" />,
-    title: 'Smart Notifications',
-    description: 'Customizable alerts for transactions, low balance, large spending, and security events.',
+    title: 'Account updates',
+    description: 'Review account activity and available updates.',
     highlight: 'Notifications'
   }
 ]
@@ -43,10 +43,10 @@ export function FeaturesAlternating() {
         <div className="mx-auto max-w-2xl text-center mb-16">
           <h2 className="text-base/7 font-semibold text-blue-600 dark:text-blue-400">Everything you need</h2>
           <p className="mt-2 text-4xl font-semibold tracking-tight text-gray-900 dark:text-white sm:text-5xl">
-            Complete banking platform
+            Everyday account tools
           </p>
           <p className="mt-6 text-lg/8 text-gray-600 dark:text-gray-300">
-            From card management to real-time transfers, BankChase provides everything for modern banking.
+            Explore tools for managing cards, sending money, and reviewing account activity.
           </p>
         </div>
 
