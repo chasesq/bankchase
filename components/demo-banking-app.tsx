@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowDownLeft,
+  ArrowLeft,
   ArrowLeftRight,
   ArrowUpRight,
   BadgeHelp,
@@ -38,10 +39,10 @@ const accounts = [
 ];
 
 const activity = [
-  { name: 'Northside Market', category: 'Groceries · Dec 1', amount: -68.42 },
-  { name: 'Monthly paycheck', category: 'Income · Nov 30', amount: 2450 },
-  { name: 'Harbor Coffee', category: 'Dining · Nov 29', amount: -8.75 },
-  { name: 'City Power & Light', category: 'Utilities · Nov 27', amount: -92.16 },
+  { name: 'Northside Market', category: 'Groceries · Dec 1', amount: -68.42, accountId: 'checking' },
+  { name: 'Monthly paycheck', category: 'Income · Nov 30', amount: 2450, accountId: 'checking' },
+  { name: 'Harbor Coffee', category: 'Dining · Nov 29', amount: -8.75, accountId: 'checking' },
+  { name: 'City Power & Light', category: 'Utilities · Nov 27', amount: -92.16, accountId: 'savings' },
 ];
 
 const quickActions = [
@@ -81,8 +82,10 @@ export function DemoBankingApp({ initialView = 'accounts' }: { initialView?: Vie
   const [notice, setNotice] = useState('');
   const [activeAction, setActiveAction] = useState<(typeof quickActions)[number]['key'] | null>(null);
   const [linkOpen, setLinkOpen] = useState(false);
+  const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
 
   const totalBalance = accounts.reduce((sum, account) => sum + account.balance, 0);
+  const selectedAccount = accounts.find((account) => account.id === selectedAccountId) ?? null;
   const masked = (value: string) => (balancesHidden ? '••••••' : value);
 
   const changeView = (next: View) => {
@@ -90,6 +93,14 @@ export function DemoBankingApp({ initialView = 'accounts' }: { initialView?: Vie
     setNotice('');
     setActiveAction(null);
     setLinkOpen(false);
+    setSelectedAccountId(null);
+  };
+
+  const startDemoAction = (action: (typeof quickActions)[number]['key']) => {
+    setNotice('');
+    setSelectedAccountId(null);
+    setView('pay');
+    setActiveAction(action);
   };
 
   const completeDemoAction = (label: string) => {
@@ -135,7 +146,7 @@ export function DemoBankingApp({ initialView = 'accounts' }: { initialView?: Vie
           <div className="mb-5 flex items-start justify-between gap-4">
             <div>
               <p className="text-sm text-[#5d7079]">Tuesday, December 1, 2026</p>
-              <h1 className="mt-1 text-3xl font-semibold tracking-tight">{sectionTitles[view]}</h1>
+              <h1 className="mt-1 text-3xl font-semibold tracking-tight">{view === 'accounts' && selectedAccount ? selectedAccount.name : sectionTitles[view]}</h1>
             </div>
             <button type="button" onClick={() => setBalancesHidden((hidden) => !hidden)} aria-pressed={balancesHidden} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#d5dee4] bg-white px-3 text-sm font-medium text-[#34505b] hover:bg-[#f8fafb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]">
               {balancesHidden ? <Eye className="size-4" aria-hidden="true" /> : <EyeOff className="size-4" aria-hidden="true" />}
@@ -154,13 +165,20 @@ export function DemoBankingApp({ initialView = 'accounts' }: { initialView?: Vie
             </div>
           )}
 
-          {view === 'accounts' && (
+          {view === 'accounts' && selectedAccount ? (
+            <AccountDetails
+              account={selectedAccount}
+              hidden={balancesHidden}
+              onBack={() => setSelectedAccountId(null)}
+              onPreviewTransfer={() => startDemoAction('transfer')}
+            />
+          ) : view === 'accounts' && (
             <div className="grid gap-6">
               <section aria-label="Quick actions" className="min-w-0">
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => changeView('more')} aria-label="More quick options" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-[#d5dee4] bg-white px-4 text-[#1f5f78] shadow-sm hover:bg-[#f8fafb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]"><Plus className="size-5" aria-hidden="true" /></button>
                   {quickActions.map(({ key, label, icon: Icon }) => (
-                    <button key={key} type="button" onClick={() => { setActiveAction(key); setNotice(''); changeView('pay'); setActiveAction(key); }} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-[#d5dee4] bg-white px-4 text-sm font-semibold text-[#1f5f78] shadow-sm hover:bg-[#f8fafb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]">
+                    <button key={key} type="button" onClick={() => startDemoAction(key)} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-[#d5dee4] bg-white px-4 text-sm font-semibold text-[#1f5f78] shadow-sm hover:bg-[#f8fafb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]">
                       <Icon className="size-4" aria-hidden="true" />{label}
                     </button>
                   ))}
@@ -183,7 +201,7 @@ export function DemoBankingApp({ initialView = 'accounts' }: { initialView?: Vie
                 <ul className="divide-y divide-[#edf1f4]">
                   {accounts.map((account) => (
                     <li key={account.id}>
-                      <button type="button" onClick={() => setNotice(`${account.name} details are sample-only. Account numbers are masked in this demo.`)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left hover:bg-[#f8fafb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1f6f8b]">
+                      <button type="button" aria-label={`View sample details for ${account.name}`} onClick={() => { setSelectedAccountId(account.id); setNotice(''); }} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left hover:bg-[#f8fafb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1f6f8b]">
                         <span className="min-w-0">
                           <span className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#5d7079]">{account.type} ({account.number})</span>
                           <span className="mt-1 block font-medium">{account.name}</span>
@@ -300,6 +318,72 @@ export function DemoBankingApp({ initialView = 'accounts' }: { initialView?: Vie
   );
 }
 
+function AccountDetails({
+  account,
+  hidden,
+  onBack,
+  onPreviewTransfer,
+}: {
+  account: (typeof accounts)[number];
+  hidden: boolean;
+  onBack: () => void;
+  onPreviewTransfer: () => void;
+}) {
+  return (
+    <div className="grid gap-5">
+      <button type="button" onClick={onBack} className="inline-flex min-h-10 w-fit items-center gap-2 rounded-lg px-2 text-sm font-medium text-[#1f5f78] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b]">
+        <ArrowLeft aria-hidden="true" className="size-4" /> Back to accounts
+      </button>
+
+      <section aria-label={`${account.name} sample details`} className="overflow-hidden rounded-2xl border border-[#dfe6eb] bg-white shadow-sm">
+        <div className="bg-[#14384a] p-5 text-white sm:p-6">
+          <p className="text-sm font-medium text-[#bdd3dd]">Sample {account.type.toLowerCase()} account</p>
+          <h2 className="mt-1 text-xl font-semibold">{account.name}</h2>
+          <p className="mt-1 text-sm text-[#d6e5eb]">Ending in {account.number}</p>
+        </div>
+        <div className="p-5 sm:p-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#617780]">Available balance · sample</p>
+          <p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight">{hidden ? '••••••' : money(account.balance)}</p>
+          <p className="mt-2 text-sm text-[#5d7079]">Illustrative balance only; no financial institution is connected.</p>
+        </div>
+        <dl className="grid border-t border-[#edf1f4] sm:grid-cols-2">
+          <div className="border-b border-[#edf1f4] px-5 py-4 sm:border-r sm:px-6">
+            <dt className="text-xs font-medium uppercase tracking-[0.1em] text-[#6b7d86]">Account type</dt>
+            <dd className="mt-1 font-medium">{account.type}</dd>
+          </div>
+          <div className="border-b border-[#edf1f4] px-5 py-4 sm:px-6">
+            <dt className="text-xs font-medium uppercase tracking-[0.1em] text-[#6b7d86]">Account number</dt>
+            <dd className="mt-1 font-medium">•••• •••• •••• {account.number}</dd>
+          </div>
+          <div className="border-b border-[#edf1f4] px-5 py-4 sm:border-r sm:border-b-0 sm:px-6">
+            <dt className="text-xs font-medium uppercase tracking-[0.1em] text-[#6b7d86]">Status</dt>
+            <dd className="mt-1 font-medium">Sample account</dd>
+          </div>
+          <div className="px-5 py-4 sm:px-6">
+            <dt className="text-xs font-medium uppercase tracking-[0.1em] text-[#6b7d86]">External connection</dt>
+            <dd className="mt-1 font-medium">Not connected</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="account-actions-heading" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#dfe6eb] bg-white p-5 shadow-sm">
+        <div>
+          <h2 id="account-actions-heading" className="font-semibold">Account actions</h2>
+          <p className="mt-1 text-sm text-[#5d7079]">Try a preview using fictional sample values.</p>
+        </div>
+        <button type="button" onClick={onPreviewTransfer} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#14384a] px-4 text-sm font-semibold text-white hover:bg-[#1d4d63] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6f8b] focus-visible:ring-offset-2">
+          <ArrowLeftRight aria-hidden="true" className="size-4" /> Preview transfer
+        </button>
+      </section>
+
+      <section aria-labelledby="account-activity-heading">
+        <h2 id="account-activity-heading" className="mb-3 text-lg font-semibold">Recent account activity</h2>
+        <ActivityList hidden={hidden} accountId={account.id} />
+      </section>
+    </div>
+  );
+}
+
 function ActionPanel({ label, onComplete, onClose }: { label: string; onComplete: () => void; onClose: () => void }) {
   return (
     <section aria-label={`${label} demo flow`} className="rounded-2xl border border-[#dfe6eb] bg-white p-6 shadow-sm">
@@ -337,10 +421,12 @@ function ProductGrid({ onSelect }: { onSelect: (title: string) => void }) {
   );
 }
 
-function ActivityList({ hidden }: { hidden: boolean }) {
+function ActivityList({ hidden, accountId }: { hidden: boolean; accountId?: string }) {
+  const visibleActivity = accountId ? activity.filter((item) => item.accountId === accountId) : activity;
+
   return (
     <ul className="divide-y divide-[#edf1f4] overflow-hidden rounded-2xl border border-[#dfe6eb] bg-white px-4 shadow-sm">
-      {activity.map((item) => {
+      {visibleActivity.map((item) => {
         const incoming = item.amount > 0;
         return (
           <li key={item.name} className="flex min-h-16 items-center justify-between gap-3 py-3">
