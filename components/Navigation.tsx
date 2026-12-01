@@ -13,7 +13,7 @@ interface NavigationProps {
 export function Navigation({ hideBrand = false, hideBackButton = false }: NavigationProps) {
   const [isOpen, setIsOpen] = useState(false);
   const navItems = [
-    { label: 'Dashboard', href: '/', icon: LayoutDashboard },
+    { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     { label: 'Send | Zelle®', href: '/send-money', icon: Send },
     { label: 'Transfer', href: '/transfer', icon: ArrowRightLeft },
     { label: 'Deposit', href: '/add-funds', icon: Wallet },
