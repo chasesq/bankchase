@@ -1,5 +1,5 @@
-import { AuthForm } from '@/components/auth-form'
+import { DemoAccessNotice } from '@/components/demo-access-notice';
 
 export default function SignInPage() {
-  return <AuthForm mode="sign-in" />
+  return <DemoAccessNotice mode="sign-in" />;
 }

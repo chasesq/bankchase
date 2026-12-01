@@ -1,5 +1,5 @@
-import { AuthForm } from "@/components/auth-form"
+import { DemoAccessNotice } from '@/components/demo-access-notice';
 
-export default function LoginRoute() {
-  return <AuthForm mode="sign-in" />
+export default function LoginPage() {
+  return <DemoAccessNotice mode="sign-in" />;
 }

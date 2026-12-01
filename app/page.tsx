@@ -1,1 +1,5 @@
-export { default } from "./home/page"
+import { DemoBankingApp } from '@/components/demo-banking-app';
+
+export default function HomePage() {
+  return <DemoBankingApp />;
+}

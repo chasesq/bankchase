@@ -1,1 +1,5 @@
-export { default } from "../accounts/page"
+import { DemoBankingApp } from '@/components/demo-banking-app';
+
+export default function DashboardPage() {
+  return <DemoBankingApp />;
+}
