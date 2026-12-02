@@ -19,24 +19,11 @@ export interface AccountsData {
   message: string;
 }
 
-const ACCOUNT_NUMBER_OVERRIDES: Record<string, string> = {
-  checking: '132435465',
-  savings: '987654321',
-};
-
 function normalizeAccount(account: Account): Account {
-  const accountType = String(account.account_type || '').trim();
-  const normalizedType = accountType.toLowerCase();
-  const matchingType = Object.keys(ACCOUNT_NUMBER_OVERRIDES).find((type) =>
-    normalizedType.includes(type)
-  );
-
   return {
     ...account,
-    account_type: accountType || 'Account',
-    account_number: matchingType
-      ? ACCOUNT_NUMBER_OVERRIDES[matchingType]
-      : String(account.account_number || ''),
+    account_type: String(account.account_type || '').trim() || 'Account',
+    account_number: String(account.account_number || ''),
     balance: Number(account.balance || 0),
     owner_name: account.owner_name?.trim() || undefined,
     owner_email: account.owner_email?.trim() || undefined,

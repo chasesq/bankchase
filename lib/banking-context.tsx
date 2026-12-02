@@ -11,6 +11,7 @@ import {
   getLastSyncTime,
   setLastSyncTime,
 } from "@/lib/sync-service"
+import ApiClient from "@/lib/api-client"
 
 export type Transaction = {
   id: string
@@ -434,10 +435,33 @@ type BankingContextType = {
 
 const BankingContext = createContext<BankingContextType | undefined>(undefined)
 
-const normalizePrimaryAccountNumbers = (storedAccounts: Account[]): Account[] =>
-  storedAccounts.map((account) =>
-    account.id === "1" || account.id === "2" ? { ...account, accountNumber: "987654321" } : account,
-  )
+type ServerAccount = {
+  id: number | string
+  account_number: string
+  account_name?: string | null
+  account_type?: string | null
+  routing_number?: string | null
+  balance?: number | string | null
+}
+
+const toBankingAccount = (account: ServerAccount): Account => ({
+  id: String(account.id),
+  name: account.account_name || account.account_type || "Account",
+  type: account.account_type || "checking",
+  balance: Number(account.balance ?? 0),
+  accountNumber: account.account_number,
+  routingNumber: account.routing_number || "",
+})
+
+const fetchServerAccounts = async (): Promise<Account[] | null> => {
+  try {
+    const response = (await ApiClient.getAccounts()) as { accounts?: ServerAccount[] }
+    return (response.accounts ?? []).map(toBankingAccount)
+  } catch (error) {
+    console.error("Failed to load accounts:", error)
+    return null
+  }
+}
 
 export function BankingProvider({ children }: { children: React.ReactNode }) {
   const [isLoaded, setIsLoaded] = useState(false)
@@ -464,28 +488,7 @@ export function BankingProvider({ children }: { children: React.ReactNode }) {
     avatarUrl: "/professional-headshot.png", // Added avatarUrl
   })
 
-  const defaultAccounts: Account[] = [
-    {
-      id: "1",
-      name: "Total Checking",
-      type: "checking",
-      balance: 6027497.00,
-      accountNumber: "987654321",
-      routingNumber: "021000021",
-      interestRate: 0.01,
-    },
-    {
-      id: "2",
-      name: "Chase Savings",
-      type: "savings",
-      balance: 6027497.00,
-      accountNumber: "987654321",
-      routingNumber: "021000021",
-      interestRate: 4.0,
-    },
-  ]
-
-  const [accounts, setAccounts] = useState<Account[]>(defaultAccounts)
+  const [accounts, setAccounts] = useState<Account[]>([])
 
   const [transactions, setTransactions] = useState<Transaction[]>([
     {
@@ -1166,7 +1169,6 @@ export function BankingProvider({ children }: { children: React.ReactNode }) {
             ssn: localData.userProfile.ssn === "***-**-1234" ? "***-**-3491" : localData.userProfile.ssn,
           })
         }
-        if (localData.accounts) setAccounts(normalizePrimaryAccountNumbers(localData.accounts))
         if (localData.transactions) setTransactions(localData.transactions)
         if (localData.externalRecipients) setExternalRecipients(localData.externalRecipients)
         if (localData.payees) setPayees(localData.payees)
@@ -1185,6 +1187,9 @@ export function BankingProvider({ children }: { children: React.ReactNode }) {
         if (localData.scheduledPayments) setScheduledPayments(localData.scheduledPayments)
       }
 
+      const serverAccounts = await fetchServerAccounts()
+      if (serverAccounts) setAccounts(serverAccounts)
+
       // Then try to sync with cloud if online
       const email = localData?.userProfile?.email || "linhuang011@gmail.com" // Fallback email
       if (navigator.onLine) {
@@ -1202,7 +1207,6 @@ export function BankingProvider({ children }: { children: React.ReactNode }) {
               ssn: mergedData.userProfile.ssn === "***-**-1234" ? "***-**-3491" : mergedData.userProfile.ssn,
             })
           }
-              if (mergedData.accounts) setAccounts(normalizePrimaryAccountNumbers(mergedData.accounts))
               if (mergedData.transactions) setTransactions(mergedData.transactions)
               if (mergedData.externalRecipients) setExternalRecipients(mergedData.externalRecipients)
               if (mergedData.payees) setPayees(mergedData.payees)
@@ -1876,7 +1880,7 @@ name: "Lin",
       timezone: "America/New_York",
       avatarUrl: "/professional-headshot.png", // Added avatarUrl
     })
-    setAccounts(defaultAccounts)
+    setAccounts([])
     setTransactions([])
     setExternalRecipients([])
     setPayees([])
