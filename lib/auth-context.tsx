@@ -164,8 +164,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw new Error(data.message || 'Your account needs email confirmation before you can sign in.')
       }
 
-      // Demo sessions are cookie-backed; Supabase sessions are cookie-backed too.
-      // Keep React state aligned with the server response without duplicating auth in storage.
+      // Keep React state aligned with the server-managed Supabase session.
       setToken(data.token ?? null)
       setUser(data.user)
       setError(null)
