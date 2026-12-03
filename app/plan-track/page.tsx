@@ -129,7 +129,9 @@ export default function PlanTrackPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto pb-24 md:pb-0">
+    <>
+    <Navigation />
+    <div className="max-w-5xl mx-auto px-4 pt-6 pb-24 md:px-8 md:pb-8">
       <div className="flex justify-between items-center mb-10">
         <div>
           <h1 className="text-4xl font-bold">Plan & Track</h1>
@@ -200,7 +202,6 @@ export default function PlanTrackPage() {
         <div className="bg-background p-8 rounded-3xl shadow">
           <p className="text-muted-foreground text-sm">Total Saved</p>
           <p className="text-4xl font-bold mt-3">${totalSaved.toLocaleString()}</p>
-          <p className="text-green-600 text-sm mt-2">↑ 12% this month</p>
         </div>
 
         <div className="bg-background p-8 rounded-3xl shadow">
@@ -274,20 +275,7 @@ export default function PlanTrackPage() {
         </div>
       )}
 
-      {/* Spending Insights */}
-      <div className="mt-12 bg-background p-8 rounded-3xl shadow">
-        <h3 className="text-xl font-semibold mb-6">Spending Insights</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div>
-            <p className="text-green-600 font-medium">You&apos;re spending 18% less than last month</p>
-            <p className="text-sm text-muted-foreground mt-2">Great job staying within budget!</p>
-          </div>
-          <div>
-            <p className="text-amber-600 font-medium">Dining out is your highest category this month</p>
-            <p className="text-sm text-muted-foreground mt-2">Consider setting a limit</p>
-          </div>
-        </div>
-      </div>
     </div>
+    </>
   )
 }
