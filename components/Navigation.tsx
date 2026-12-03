@@ -1,40 +1,59 @@
 'use client';
 
-import { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { Menu, X, LayoutDashboard, Wallet, Send, ReceiptText, ArrowRightLeft } from 'lucide-react';
+import { CircleUser, MessageSquare, PlusCircle } from 'lucide-react';
+import { AppTabBar } from '@/components/app-tab-bar';
 import { ContextualBackButton } from '@/components/contextual-back-button';
+import { desktopNavItems } from '@/lib/app-navigation';
 
 interface NavigationProps {
   hideBrand?: boolean;
   hideBackButton?: boolean;
+  showTabBar?: boolean;
 }
 
-export function Navigation({ hideBrand = false, hideBackButton = false }: NavigationProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const navItems = [
-    { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { label: 'Send | Zelle®', href: '/send-money', icon: Send },
-    { label: 'Transfer', href: '/transfer', icon: ArrowRightLeft },
-    { label: 'Deposit', href: '/add-funds', icon: Wallet },
-  ];
+const iconLinkClass =
+  'inline-flex size-10 items-center justify-center rounded-full text-foreground transition hover:bg-muted/60 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
 
+export function Navigation({ hideBrand = false, hideBackButton = false, showTabBar = true }: NavigationProps) {
   return (
-    <nav aria-label="Primary navigation" className="bg-background shadow">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex items-center" aria-hidden="true" />
+    <>
+      <header className="sticky top-0 z-40 border-b border-border bg-background">
+        <nav aria-label="Primary navigation" className="mx-auto grid h-16 max-w-6xl grid-cols-3 items-center px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-start gap-1">
+            <Link href="/help" aria-label="Help and messages" className={iconLinkClass}>
+              <MessageSquare aria-hidden="true" className="size-5" />
+            </Link>
+            <Link href="/connect" aria-label="Link an account" className={iconLinkClass}>
+              <PlusCircle aria-hidden="true" className="size-5" />
+            </Link>
+          </div>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1 overflow-x-auto py-2">
+          {!hideBrand && (
+            <Link href="/dashboard" className="flex items-center justify-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+              <Image src="/images/chase-logo.png" alt="" width={32} height={32} className="size-8 object-contain" />
+              <span className="text-lg font-semibold tracking-tight text-foreground">Chase</span>
+            </Link>
+          )}
+
+          <div className="flex items-center justify-end">
+            <Link href="/account-management" aria-label="Profile and account settings" className={iconLinkClass}>
+              <CircleUser aria-hidden="true" className="size-6" />
+            </Link>
+          </div>
+        </nav>
+
+        <div className="hidden border-t border-border/60 md:block">
+          <div className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4 py-2 scrollbar-hide sm:px-6 lg:px-8">
             {!hideBackButton && <ContextualBackButton />}
-            {navItems.map((item) => {
+            {desktopNavItems.map((item) => {
               const Icon = item.icon;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-foreground hover:text-primary hover:bg-muted/50 transition"
+                  className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-foreground transition hover:bg-muted/50 hover:text-primary"
                 >
                   <Icon aria-hidden="true" className="h-4 w-4" />
                   <span>{item.label}</span>
@@ -42,45 +61,10 @@ export function Navigation({ hideBrand = false, hideBackButton = false }: Naviga
               );
             })}
           </div>
-
-          {/* Mobile menu button */}
-          <div className="flex md:hidden items-center">
-            <button
-              type="button"
-              onClick={() => setIsOpen(!isOpen)}
-              aria-expanded={isOpen}
-              aria-controls="primary-navigation-menu"
-              className="inline-flex items-center justify-center rounded-md p-2 text-foreground hover:bg-muted/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <span className="sr-only">{isOpen ? 'Close main menu' : 'Open main menu'}</span>
-              {isOpen ? <X aria-hidden="true" className="h-6 w-6" /> : <Menu aria-hidden="true" className="h-6 w-6" />}
-            </button>
-          </div>
         </div>
-      </div>
+      </header>
 
-      {/* Mobile menu */}
-      {isOpen && (
-        <div id="primary-navigation-menu" className="md:hidden bg-card border-t border-border">
-          <div className="px-2 pt-2 pb-3 space-y-1">
-            {!hideBackButton && <ContextualBackButton />}
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="flex items-center gap-3 px-3 py-2 rounded-md text-base font-medium text-foreground hover:text-primary hover:bg-muted/50 transition"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <Icon aria-hidden="true" className="w-5 h-5" />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </nav>
+      {showTabBar && <AppTabBar />}
+    </>
   );
 }

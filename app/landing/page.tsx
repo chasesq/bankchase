@@ -13,7 +13,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navigation />
+      <Navigation showTabBar={false} />
 
       {/* Hero Section */}
       <section className="relative px-6 pt-20 pb-24 sm:pt-32 sm:pb-32 lg:px-8">
