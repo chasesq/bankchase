@@ -11,7 +11,8 @@ import {
   getLastSyncTime,
   setLastSyncTime,
 } from "@/lib/sync-service"
-import ApiClient from "@/lib/api-client"
+import { useAuth } from "@/lib/auth-context"
+import { useAccounts } from "@/hooks/useAccounts"
 
 export type Transaction = {
   id: string
@@ -453,16 +454,6 @@ const toBankingAccount = (account: ServerAccount): Account => ({
   routingNumber: account.routing_number || "",
 })
 
-const fetchServerAccounts = async (): Promise<Account[] | null> => {
-  try {
-    const response = (await ApiClient.getAccounts()) as { accounts?: ServerAccount[] }
-    return (response.accounts ?? []).map(toBankingAccount)
-  } catch (error) {
-    console.error("Failed to load accounts:", error)
-    return null
-  }
-}
-
 export function BankingProvider({ children }: { children: React.ReactNode }) {
   const [isLoaded, setIsLoaded] = useState(false)
   const [isSyncing, setIsSyncing] = useState(false)
@@ -489,6 +480,17 @@ export function BankingProvider({ children }: { children: React.ReactNode }) {
   })
 
   const [accounts, setAccounts] = useState<Account[]>([])
+  const { user } = useAuth()
+  const userId = user?.id
+  const { accounts: serverAccounts, isLoading: accountsLoading, isError: accountsError } = useAccounts()
+
+  useEffect(() => {
+    if (!userId || accountsLoading || accountsError) {
+      setAccounts([])
+      return
+    }
+    setAccounts(serverAccounts.map(toBankingAccount))
+  }, [userId, accountsLoading, accountsError, serverAccounts])
 
   const [transactions, setTransactions] = useState<Transaction[]>([
     {
@@ -1186,9 +1188,6 @@ export function BankingProvider({ children }: { children: React.ReactNode }) {
         if (localData.faqs) setFaqs(localData.faqs)
         if (localData.scheduledPayments) setScheduledPayments(localData.scheduledPayments)
       }
-
-      const serverAccounts = await fetchServerAccounts()
-      if (serverAccounts) setAccounts(serverAccounts)
 
       // Then try to sync with cloud if online
       const email = localData?.userProfile?.email || "linhuang011@gmail.com" // Fallback email

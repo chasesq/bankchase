@@ -17,11 +17,11 @@ const products = [
 ];
 
 function AccountsContent() {
-  const { accounts, isLoading, isError } = useAccounts();
+  const { accounts, isLoading, isError, mutate } = useAccounts();
   const { transactions, isLoading: transactionsLoading, isError: transactionsError } = useTransactions(undefined, 5);
-  const [copiedAccountId, setCopiedAccountId] = useState<number | null>(null);
+  const [copiedAccountId, setCopiedAccountId] = useState<string | number | null>(null);
 
-  async function copyAccountNumber(accountId: number, accountNumber: string) {
+  async function copyAccountNumber(accountId: string | number, accountNumber: string) {
     try {
       await navigator.clipboard.writeText(accountNumber);
       setCopiedAccountId(accountId);
@@ -47,7 +47,7 @@ function AccountsContent() {
         <div className="flex items-center justify-between"><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Accounts</h1><Link href="/account-management" className="rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-primary" aria-label="Account options"><span className="text-xl leading-none" aria-hidden="true">•••</span></Link></div>
         <section aria-labelledby="bank-accounts-heading" className="overflow-hidden rounded-xl border border-border bg-card text-card-foreground">
           <h2 id="bank-accounts-heading" className="bg-primary px-5 py-5 text-lg font-semibold text-primary-foreground">Bank accounts{!isLoading && !isError ? ` (${accounts.length})` : ''}</h2>
-          {isLoading ? <p className="px-5 py-10 text-center text-muted-foreground" role="status">Loading accounts…</p> : isError ? <p className="px-5 py-10 text-center text-muted-foreground" role="alert">We couldn&apos;t load your accounts. Please try again later.</p> : accounts.length === 0 ? <p className="px-5 py-10 text-center text-muted-foreground">No accounts found.</p> : accounts.map((account) => (
+          {isLoading ? <p className="px-5 py-10 text-center text-muted-foreground" role="status">Loading accounts…</p> : isError ? <div className="flex flex-col items-center gap-3 px-5 py-10 text-center" role="alert"><p className="text-muted-foreground">We couldn&apos;t load your accounts.</p><button type="button" onClick={() => void mutate()} className="rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-secondary">Try again</button></div> : accounts.length === 0 ? <p className="px-5 py-10 text-center text-muted-foreground">No accounts found.</p> : accounts.map((account) => (
             <div key={account.id} className="border-b border-border px-5 py-5 sm:px-7">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0"><p className="text-sm font-medium uppercase tracking-wide sm:text-base">{account.account_type} <span className="text-muted-foreground">(…{account.account_number.slice(-4)})</span></p>{account.is_demo_account && <p className="mt-1 text-sm text-muted-foreground">Simulated account</p>}</div>

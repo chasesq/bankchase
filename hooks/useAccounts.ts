@@ -1,9 +1,12 @@
+import { useMemo } from 'react';
 import useSWR from 'swr';
 import ApiClient from '@/lib/api-client';
+import { useAuth } from '@/lib/auth-context';
 
 export interface Account {
-  id: number;
+  id: string | number;
   account_number: string;
+  account_name?: string | null;
   routing_number?: string;
   account_type: string;
   balance: number;
@@ -31,8 +34,9 @@ function normalizeAccount(account: Account): Account {
 }
 
 export function useAccounts() {
-  const { data, error, isLoading } = useSWR<AccountsData>(
-    '/accounts',
+  const { user, loading: authLoading } = useAuth();
+  const { data, error, isLoading, mutate } = useSWR<AccountsData>(
+    user?.id ? ['/accounts', user.id] : null,
     () => ApiClient.getAccounts() as Promise<AccountsData>,
     {
       dedupingInterval: 2_000,
@@ -40,14 +44,15 @@ export function useAccounts() {
     },
   );
 
-  const accounts = (data?.accounts || []).map(normalizeAccount);
+  const accounts = useMemo(() => (data?.accounts || []).map(normalizeAccount), [data]);
 
   return {
     accounts,
     totalBalance: accounts.reduce((total, account) => total + Number(account.balance || 0), 0),
-    isLoading,
+    isLoading: authLoading || (!!user && isLoading),
     isError: !!error,
     error,
+    mutate,
   };
 }
 
