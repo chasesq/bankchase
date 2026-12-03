@@ -1,7 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useAccounts } from '@/hooks/useAccounts';
+import { Navigation } from '@/components/Navigation';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
 import ApiClient from '@/lib/api-client';
 import { Send, Plus, Zap } from 'lucide-react';
 import { toast } from 'sonner';
@@ -59,6 +62,8 @@ export default function PayTransferPage() {
   };
 
   return (
+    <ProtectedRoute>
+    <Navigation />
     <main className="min-h-screen bg-background pb-24 md:pb-8">
       <div className="max-w-4xl mx-auto p-4 md:p-8">
         {/* Header */}
@@ -69,21 +74,21 @@ export default function PayTransferPage() {
 
         {/* Quick Actions */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          <button className="bg-card border border-border rounded-xl p-6 hover:border-primary/50 transition text-left group">
+          <Link href="/send-money" className="bg-card border border-border rounded-xl p-6 hover:border-primary/50 transition text-left group">
             <Send className="w-6 h-6 text-primary mb-3 group-hover:scale-110 transition" />
             <p className="font-semibold text-foreground">Send Money</p>
             <p className="text-sm text-muted-foreground mt-1">Transfer to any account</p>
-          </button>
-          <button className="bg-card border border-border rounded-xl p-6 hover:border-primary/50 transition text-left group">
+          </Link>
+          <Link href="/bill-pay" className="bg-card border border-border rounded-xl p-6 hover:border-primary/50 transition text-left group">
             <Plus className="w-6 h-6 text-primary mb-3 group-hover:scale-110 transition" />
             <p className="font-semibold text-foreground">Pay Bills</p>
             <p className="text-sm text-muted-foreground mt-1">Utilities, cards, subscriptions</p>
-          </button>
-          <button className="bg-card border border-border rounded-xl p-6 hover:border-primary/50 transition text-left group">
+          </Link>
+          <Link href="/transfers" className="bg-card border border-border rounded-xl p-6 hover:border-primary/50 transition text-left group">
             <Zap className="w-6 h-6 text-primary mb-3 group-hover:scale-110 transition" />
-            <p className="font-semibold text-foreground">Scheduled</p>
-            <p className="text-sm text-muted-foreground mt-1">Automatic recurring payments</p>
-          </button>
+            <p className="font-semibold text-foreground">Transfers</p>
+            <p className="text-sm text-muted-foreground mt-1">Review your transfers</p>
+          </Link>
         </div>
 
         {/* Transfer Form */}
@@ -93,10 +98,11 @@ export default function PayTransferPage() {
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* From Account */}
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
+              <label htmlFor="from_account_number" className="block text-sm font-medium text-foreground mb-2">
                 From Account
               </label>
               <select
+                id="from_account_number"
                 name="from_account_number"
                 value={formData.from_account_number}
                 onChange={handleInputChange}
@@ -114,11 +120,12 @@ export default function PayTransferPage() {
 
             {/* To Account */}
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
+              <label htmlFor="to_account_number" className="block text-sm font-medium text-foreground mb-2">
                 To Account Number
               </label>
               <input
                 type="text"
+                id="to_account_number"
                 name="to_account_number"
                 placeholder="Enter recipient account number"
                 value={formData.to_account_number}
@@ -130,10 +137,11 @@ export default function PayTransferPage() {
 
             {/* Bank Code */}
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
+              <label htmlFor="to_bank_code" className="block text-sm font-medium text-foreground mb-2">
                 Bank
               </label>
               <select
+                id="to_bank_code"
                 name="to_bank_code"
                 value={formData.to_bank_code}
                 onChange={handleInputChange}
@@ -148,13 +156,14 @@ export default function PayTransferPage() {
 
             {/* Amount */}
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
+              <label htmlFor="amount" className="block text-sm font-medium text-foreground mb-2">
                 Amount
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground">$</span>
                 <input
                   type="number"
+                  id="amount"
                   name="amount"
                   placeholder="0.00"
                   value={formData.amount}
@@ -169,11 +178,12 @@ export default function PayTransferPage() {
 
             {/* Narration */}
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
+              <label htmlFor="narration" className="block text-sm font-medium text-foreground mb-2">
                 Reason (Optional)
               </label>
               <input
                 type="text"
+                id="narration"
                 name="narration"
                 placeholder="e.g., Monthly rent, Gift, etc."
                 value={formData.narration}
@@ -202,5 +212,6 @@ export default function PayTransferPage() {
         </div>
       </div>
     </main>
+    </ProtectedRoute>
   );
 }

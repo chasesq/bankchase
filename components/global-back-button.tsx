@@ -61,7 +61,7 @@ export function GlobalBackButton() {
     return topLevel ? { href: '/', label: 'Dashboard' } : null
   }, [pathname])
 
-  if (!fallback || pathname === '/landing' || pathname === '/login' || pathname === '/sign-in' || pathname === '/sign-up' || pathname === '/signup') {
+  if (!fallback || pathname === '/accounts' || pathname === '/dashboard' || pathname === '/landing' || pathname === '/login' || pathname === '/sign-in' || pathname === '/sign-up' || pathname === '/signup') {
     return null
   }
 
@@ -71,7 +71,7 @@ export function GlobalBackButton() {
       variant="outline"
       size="sm"
       onClick={() => (hasHistory ? router.back() : router.push(fallback.href))}
-      className="fixed bottom-5 left-5 z-40 gap-2 rounded-full bg-card/95 shadow-lg backdrop-blur-sm"
+      className="fixed bottom-24 left-5 z-20 gap-2 rounded-full bg-card/95 shadow-lg backdrop-blur-sm md:bottom-5"
       aria-label={`Go back to ${fallback.label}`}
     >
       <ArrowLeft aria-hidden="true" />
