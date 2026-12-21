@@ -3,3 +3,6 @@ merge_queue:
 scopes:
   source:
     files: {}
+    barrier_files:
+      include:
+        - '**/*'
