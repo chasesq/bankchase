@@ -3,82 +3,80 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Light Mode (Default) */
+/* Clear, cool-toned banking palette */
 :root {
-  /* Premium Fintech Theme - Light Variant */
-  --background: #ffffff;
-  --foreground: #0f1a2a;
-  --card: #f8f9fa;
-  --card-foreground: #0f1a2a;
+  --background: #f4f7fa;
+  --foreground: #152a3d;
+  --card: #ffffff;
+  --card-foreground: #152a3d;
   --popover: #ffffff;
-  --popover-foreground: #0f1a2a;
-  --primary: #1769aa;
+  --popover-foreground: #152a3d;
+  --primary: #1469a8;
   --primary-deep: #0d3b66;
   --primary-deep-foreground: #ffffff;
   --primary-foreground: #ffffff;
-  --secondary: #f0f1f3;
-  --secondary-foreground: #0f1a2a;
-  --muted: #9ca3af;
-  --muted-foreground: #6b7280;
-  --accent: #f97316;
+  --secondary: #e8eff5;
+  --secondary-foreground: #152a3d;
+  --muted: #e2e9ef;
+  --muted-foreground: #607487;
+  --accent: #1469a8;
   --accent-foreground: #ffffff;
-  --destructive: #ef4444;
+  --destructive: #a64040;
   --destructive-foreground: #ffffff;
-  --border: #e5e7eb;
+  --border: #dce4eb;
   --input: #ffffff;
-  --ring: #0a6fb8;
-  --chart-1: #0a6fb8;
-  --chart-2: #f97316;
-  --chart-3: #06b6d4;
-  --chart-4: #8b5cf6;
-  --chart-5: #ec4899;
+  --ring: #1469a8;
+  --chart-1: #1469a8;
+  --chart-2: #0d3b66;
+  --chart-3: #5b8db5;
+  --chart-4: #9ab8d0;
+  --chart-5: #607487;
   --radius: 0.75rem;
-  --sidebar: #f8f9fa;
-  --sidebar-foreground: #0f1a2a;
-  --sidebar-primary: #0a6fb8;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #152a3d;
+  --sidebar-primary: #1469a8;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f97316;
-  --sidebar-accent-foreground: #0f1a2a;
-  --sidebar-border: #e5e7eb;
-  --sidebar-ring: #0a6fb8;
+  --sidebar-accent: #e8eff5;
+  --sidebar-accent-foreground: #152a3d;
+  --sidebar-border: #dce4eb;
+  --sidebar-ring: #1469a8;
 }
 
-/* Dark Mode */
 .dark {
-  --background: #0f1a2a;
-  --primary-deep: #071f3a;
+  --background: #122235;
+  --foreground: #eef4f8;
+  --card: #1b3045;
+  --card-foreground: #eef4f8;
+  --popover: #1b3045;
+  --popover-foreground: #eef4f8;
+  --primary: #6ba8d6;
+  --primary-deep: #0d3b66;
   --primary-deep-foreground: #ffffff;
-  --foreground: #fef8f3;
-  --card: #1a2536;
-  --card-foreground: #fef8f3;
-  --popover: #1a2536;
-  --popover-foreground: #fef8f3;
-  --primary: #4d9fff;
-  --primary-foreground: #0f1a2a;
-  --secondary: #1a2536;
-  --secondary-foreground: #fef8f3;
-  --muted: #4b5563;
-  --muted-foreground: #a8b2c1;
-  --accent: #f97316;
-  --accent-foreground: #0f1a2a;
-  --destructive: #ef4444;
-  --destructive-foreground: #fef8f3;
-  --border: #2d3b4f;
-  --input: #0f1a2a;
-  --ring: #4d9fff;
-  --chart-1: #4d9fff;
-  --chart-2: #f97316;
-  --chart-3: #06b6d4;
-  --chart-4: #8b5cf6;
-  --chart-5: #ec4899;
-  --sidebar: #1a2536;
-  --sidebar-foreground: #fef8f3;
-  --sidebar-primary: #4d9fff;
-  --sidebar-primary-foreground: #0f1a2a;
-  --sidebar-accent: #f97316;
-  --sidebar-accent-foreground: #0f1a2a;
-  --sidebar-border: #2d3b4f;
-  --sidebar-ring: #4d9fff;
+  --primary-foreground: #122235;
+  --secondary: #263d52;
+  --secondary-foreground: #eef4f8;
+  --muted: #34495c;
+  --muted-foreground: #b3c2ce;
+  --accent: #6ba8d6;
+  --accent-foreground: #122235;
+  --destructive: #d37a7a;
+  --destructive-foreground: #122235;
+  --border: #34495c;
+  --input: #263d52;
+  --ring: #6ba8d6;
+  --chart-1: #6ba8d6;
+  --chart-2: #9ab8d0;
+  --chart-3: #1469a8;
+  --chart-4: #5b8db5;
+  --chart-5: #b3c2ce;
+  --sidebar: #1b3045;
+  --sidebar-foreground: #eef4f8;
+  --sidebar-primary: #6ba8d6;
+  --sidebar-primary-foreground: #122235;
+  --sidebar-accent: #263d52;
+  --sidebar-accent-foreground: #eef4f8;
+  --sidebar-border: #34495c;
+  --sidebar-ring: #6ba8d6;
 }
 
 @theme inline {
